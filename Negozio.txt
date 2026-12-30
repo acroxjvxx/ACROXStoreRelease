@@ -1,0 +1,849 @@
+<div class="shop-container" style="max-height: 100vh;">
+    <!-- Barra Unificata Lunga -->
+    <div class="shop-unified-bar">
+        <div class="shop-left-controls">
+            <div class="shop-category-wrapper">
+                <div class="shop-category-trigger" id="shop-category-trigger" onclick="toggleShopCategoryMenu(event)">
+                    <span class="trigger-icon">📂</span> 
+                    <span id="shop-current-category-label">Tutte le categorie</span> 
+                    <span class="arrow" id="shop-category-arrow">▾</span>
+                </div>
+                <div class="shop-category-dropdown" id="shop-category-dropdown">
+                    <!-- Griglia Categorie A 2 Colonne con Colori Arcobaleno -->
+                    <div class="shop-categories-grid">
+                        <div class="shop-category-item active" onclick="filterShopCategory('all', this, 'Tutte le categorie')">
+                            <span class="cat-dot" style="background: #ef4444;"></span> Tutte le categorie
+                        </div>
+                        <div class="shop-category-item" onclick="filterShopCategory('decorazioni_avatar', this, 'Decorazioni Avatar')">
+                            <span class="cat-dot" style="background: #f97316;"></span> Decorazioni Avatar
+                        </div>
+                        <div class="shop-category-item" onclick="filterShopCategory('targhetta_nome', this, 'Targhetta nome')">
+                            <span class="cat-dot" style="background: #eab308;"></span> Targhetta nome
+                        </div>
+                        <div class="shop-category-item" onclick="filterShopCategory('effetti_profilo', this, 'Effetti Profilo')">
+                            <span class="cat-dot" style="background: #22c55e;"></span> Effetti Profilo
+                        </div>
+                        <div class="shop-category-item" onclick="filterShopCategory('cornici_profilo', this, 'Cornici Profilo')">
+                            <span class="cat-dot" style="background: #3b82f6;"></span> Cornici Profilo
+                        </div>
+                        <div class="shop-category-item" onclick="filterShopCategory('hardware', this, 'Hardware & Tech')">
+                            <span class="cat-dot" style="background: #8b5cf6;"></span> Hardware &amp; Tech
+                        </div>
+                        <div class="shop-category-item" onclick="filterShopCategory('wallpaper_animati', this, 'Wallpaper animati')">
+                            <span class="cat-dot" style="background: #06b6d4;"></span> Wallpaper animati
+                        </div>
+                        <div class="shop-category-item" onclick="filterShopCategory('wallpaper_statici', this, 'Wallpaper statici')">
+                            <span class="cat-dot" style="background: #14b8a6;"></span> Wallpaper statici
+                        </div>
+                        <div class="shop-category-item" onclick="filterShopCategory('acquistati', this, 'Acquistati')">
+                            <span class="cat-dot" style="background: #ec4899;"></span> Acquistati
+                        </div>
+                        <div class="shop-category-item" onclick="filterShopCategory('non_acquistati', this, 'Non acquistati')">
+                            <span class="cat-dot" style="background: #94a3b8;"></span> Non acquistati
+                        </div>
+                    </div>
+                    
+                    <!-- Separatore e Filtro Gratis in fondo -->
+                    <div class="shop-category-divider"></div>
+                    <div class="shop-category-checkbox-item" onclick="toggleGratisCheckbox(event)">
+                        <input type="checkbox" id="shop-gratis-checkbox" onchange="filterShopProducts()">
+                        <label for="shop-gratis-checkbox">🎁 Mostra solo articoli GRATIS</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pulsante Tre Linee (Filtri & Ordinamento) -->
+            <div class="shop-filter-wrapper">
+                <button type="button" class="shop-filter-trigger" id="shop-filter-trigger" onclick="toggleShopFilterMenu(event)" title="Filtri e ordinamento">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                    <span class="filter-active-dot" id="shop-filter-badge" style="display: none;"></span>
+                </button>
+
+                <div class="shop-filter-dropdown" id="shop-filter-dropdown" onclick="event.stopPropagation()">
+                    <div class="filter-section-title">Ordina per prezzo</div>
+                    <div class="filter-sort-group">
+                        <button type="button" class="filter-sort-btn active" data-sort="default" onclick="setShopSort('default', this)">Predefinito</button>
+                        <button type="button" class="filter-sort-btn" data-sort="price_asc" onclick="setShopSort('price_asc', this)">↑ Dal più basso</button>
+                        <button type="button" class="filter-sort-btn" data-sort="price_desc" onclick="setShopSort('price_desc', this)">↓ Dal più alto</button>
+                    </div>
+
+                    <div class="filter-divider"></div>
+
+                    <div class="filter-section-header">
+                        <span class="filter-section-title">Fascia monete</span>
+                        <span class="filter-range-readout" id="shop-range-readout">0 🪙 — 100000 🪙</span>
+                    </div>
+
+                    <div class="filter-inputs-row">
+                        <div class="filter-input-box">
+                            <label for="shop-min-coins">Monete min</label>
+                            <input type="number" id="shop-min-coins" min="0" step="100" value="0" oninput="onShopCoinInputsChange()">
+                        </div>
+                        <div class="filter-input-box">
+                            <label for="shop-max-coins">Monete max</label>
+                            <input type="number" id="shop-max-coins" min="0" step="100" value="100000" oninput="onShopCoinInputsChange()">
+                        </div>
+                    </div>
+
+                    <!-- Linea professionale a doppio cursore -->
+                    <div class="dual-range-container">
+                        <div class="dual-range-track" id="shop-range-track"></div>
+                        <input type="range" id="shop-slider-min" min="0" max="100000" step="100" value="0" oninput="onShopSliderChange('min')">
+                        <input type="range" id="shop-slider-max" min="0" max="100000" step="100" value="100000" oninput="onShopSliderChange('max')">
+                    </div>
+
+                    <div class="filter-footer-actions">
+                        <button type="button" class="filter-reset-btn" onclick="resetShopFilters()">↺ Reset filtri</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="shop-search-wrapper">
+            <div class="search-icon-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </div>
+            <input type="text" id="shop-search-input" placeholder="Cerca articoli..." oninput="filterShopProducts()">
+        </div>
+
+        <div class="shop-right-actions">
+            <div class="money-display-shop" id="shop-money-counter">🪙 0</div>
+        </div>
+    </div>
+
+    <!-- Hero Header -->
+    <div class="shop-hero-header">
+        <div class="shop-hero-glow"></div>
+        <div class="shop-title-area">
+            <div class="shop-badge-pro">⚡ EXCLUSIVE STORE V2.5</div>
+            <h1>AISOS Marketplace</h1>
+            <p>Esplora il catalogo di next-generation, gestisci i tuoi articoli e vivi un'esperienza d'acquisto immersiva.</p>
+        </div>
+        <div class="shop-quick-stats">
+            <div class="stat-card">
+                <span class="stat-icon">🔥</span>
+                <div class="stat-info">
+                    <span class="stat-value">Top Trend</span>
+                    <span class="stat-label">In evidenza</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🛡️</span>
+                <div class="stat-info">
+                    <span class="stat-value">100% Sicuro</span>
+                    <span class="stat-label">Protetto</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Fondi Insufficienti -->
+    <div class="shop-custom-modal-overlay" id="shop-funds-modal">
+        <div class="shop-custom-modal-box">
+            <div class="shop-modal-icon">🪙❌</div>
+            <div class="shop-modal-title">Fondi insufficienti</div>
+            <div class="shop-modal-desc" id="shop-modal-text">Non hai abbastanza monete per completare questo acquisto.</div>
+            <button class="shop-modal-btn" onclick="closeShopFundsModal()">Ho capito</button>
+        </div>
+    </div>
+
+    <!-- Griglia Prodotti -->
+    <div class="shop-products-grid" id="shop-products-grid">
+        <!-- Titolo dinamico solo per categorie diverse da "Tutte le categorie" -->
+        <div class="shop-section-header" id="shop-active-category-header" style="display: none;">
+            <span class="cat-dot" id="shop-active-category-dot" style="background: #8b5cf6;"></span>
+            <span id="shop-active-category-title">Hardware &amp; Tech</span>
+        </div>
+
+        <!-- Intestazione di sezione per i prodotti Hardware & Tech -->
+        <div class="shop-section-header" data-section-category="hardware">
+            <span class="cat-dot" style="background: #8b5cf6;"></span>
+            <span>Hardware &amp; Tech</span>
+        </div>
+
+        <!-- Prodotto 1: Razer DeathAdder V2 -->
+        <div class="product-card" data-name="razer deathadder v2" data-category="hardware" data-price="8400">
+            <div class="product-badge">🔥 TOP VENDITE</div>
+            <div class="product-image-box">
+                <img src="https://imgs.search.brave.com/4b_NPrSmZrD6nLM6eDgJb0mE2QmSOMcLmzh2eCNCQT8/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9oYXJk/d2FyZWNhbnVja3Mu/Y29tL3dwLWNvbnRl/bnQvdXBsb2Fkcy9S/YXplci1EZWF0aEFk/ZGVyLVYyLTE4LTk2/MHg0ODAucG5n" 
+                     alt="Razer DeathAdder V2"
+                     onerror="this.onerror=null; this.src='https://imgs.search.brave.com/4b_NPrSmZrD6nLM6eDgJb0mE2QmSOMcLmzh2eCNCQT8/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9oYXJk/d2FyZWNhbnVja3Mu/Y29tL3dwLWNvbnRl/bnQvdXBsb2Fkcy9S/YXplci1EZWF0aEFk/ZGVyLVYyLTE4LTk2/MHg0ODAucG5n';">
+            </div>
+            <div class="product-info-box">
+                <div class="product-title-row">
+                    <h3 class="product-title">Razer DeathAdder V2</h3>
+                    <span class="product-price">8400 🪙</span>
+                </div>
+                <p class="product-desc">Mouse da gioco ergonomico iconico con sensore ottico Focus+ da 20K DPI e switch ottici di 2ª generazione.</p>
+                
+                <div class="product-actions-group">
+                    <button class="btn-shop-action buy-now" id="btn-buy-razer-deathadder-v2" onclick="acquistaSubitoProdotto('Razer DeathAdder V2', 8400, 'btn-buy-razer-deathadder-v2')">
+                        ⚡ Acquista Ora (8400 🪙)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prodotto 2: Corsair Sabre v2 Pro Ultralight -->
+        <div class="product-card" data-name="corsair sabre v2 pro ultralight" data-category="hardware" data-price="92000">
+            <div class="product-badge">⚡ ULTRALIGHT</div>
+            <div class="product-image-box">
+                <img src="https://imgs.search.brave.com/DeElh1tZC3FU3hoF9TJ73QqudL239Iqu4yzVhO2fpO0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zbS5p/Z24uY29tL3QvaWdu/X2VzL3NjcmVlbnNo/b3QvZGVmYXVsdC9j/b3JzYWlyLXNhYnJl/LXYyLXByby11bHRy/YWxpZ2h0LWRlc3Rh/Y2FkYV85OGtyLjEw/MjQuanBn" 
+                     alt="Corsair Sabre v2 Pro Ultralight"
+                     onerror="this.onerror=null; this.src='https://imgs.search.brave.com/DeElh1tZC3FU3hoF9TJ73QqudL239Iqu4yzVhO2fpO0/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zbS5p/Z24uY29tL3QvaWdu/X2VzL3NjcmVlbnNo/b3QvZGVmYXVsdC9j/b3JzYWlyLXNhYnJl/LXYyLXByby11bHRy/YWxpZ2h0LWRlc3Rh/Y2FkYV85OGtyLjEw/MjQuanBn';">
+            </div>
+            <div class="product-info-box">
+                <div class="product-title-row">
+                    <h3 class="product-title">Corsair Sabre v2 Pro Ultralight</h3>
+                    <span class="product-price">92000 🪙</span>
+                </div>
+                <p class="product-desc">Mouse gaming ultraleggero ad alte prestazioni progettato per i professionisti dell'eSport con polling rate ultra-veloce.</p>
+                
+                <div class="product-actions-group">
+                    <button class="btn-shop-action buy-now" id="btn-buy-corsair-sabre-v2" onclick="acquistaSubitoProdotto('Corsair Sabre v2 Pro Ultralight', 92000, 'btn-buy-corsair-sabre-v2')">
+                        ⚡ Acquista Ora (92000 🪙)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prodotto 3: Logitech G203 -->
+        <div class="product-card" data-name="logitech g203" data-category="hardware" data-price="7600">
+            <div class="product-badge">💡 RGB LIGHTSYNC</div>
+            <div class="product-image-box">
+                <img src="https://imgs.search.brave.com/-iTtqilE_Jjtwh_7A_Q74CHhOXxMBaDCWj6zcSaVSo8/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9yZXNv/dXJjZS5sb2dpdGVj/aGcuY29tL3dfNDIy/LGhfMjIwLGNfZmls/bCxxX2F1dG8sZl9h/dXRvLGRwcl8xLjAv/ZF90cmFuc3BhcmVu/dC5naWYvY29udGVu/dC9kYW0vZ2FtaW5n/L2VuL3Byb2R1Y3Rz/L3JlZnJlc2hlZC1n/MjAzL2cyMDMtc2Ny/ZWVuNy5wbmc" 
+                     alt="Logitech G203"
+                     onerror="this.onerror=null; this.src='https://imgs.search.brave.com/-iTtqilE_Jjtwh_7A_Q74CHhOXxMBaDCWj6zcSaVSo8/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9yZXNv/dXJjZS5sb2dpdGVj/aGcuY29tL3dfNDIy/LGhfMjIwLGNfZmls/bCxxX2F1dG8sZl9h/dXRvLGRwcl8xLjAv/ZF90cmFuc3BhcmVu/dC5naWYvY29udGVu/dC9kYW0vZ2FtaW5n/L2VuL3Byb2R1Y3Rz/L3JlZnJlc2hlZC1n/MjAzL2cyMDMtc2Ny/ZWVuNy5wbmc';">
+            </div>
+            <div class="product-info-box">
+                <div class="product-title-row">
+                    <h3 class="product-title">Logitech G203</h3>
+                    <span class="product-price">7600 🪙</span>
+                </div>
+                <p class="product-desc">Mouse gaming con illuminazione RGB LIGHTSYNC, sensore di grado gaming e design classico leggero.</p>
+                
+                <div class="product-actions-group">
+                    <button class="btn-shop-action buy-now" id="btn-buy-logitech-g203" onclick="acquistaSubitoProdotto('Logitech G203', 7600, 'btn-buy-logitech-g203')">
+                        ⚡ Acquista Ora (7600 🪙)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messaggio categoria vuota -->
+        <div class="shop-empty-category" id="shop-empty-category" style="display: none;">
+            Nessun articolo disponibile in questa categoria al momento.
+        </div>
+    </div>
+</div>
+
+<style>
+    html, body { overflow: hidden !important; height: 100% !important; scrollbar-width: none !important; -ms-overflow-style: none !important; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+    .shop-container { display: flex; flex-direction: column; gap: 20px; position: relative; width: 100%; padding-bottom: 50px; overflow: hidden !important; }
+    .shop-custom-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(5, 5, 12, 0.8); backdrop-filter: blur(15px); z-index: 9999; align-items: center; justify-content: center; }
+    .shop-custom-modal-overlay.show { display: flex; }
+    .shop-custom-modal-box { background: rgba(22, 22, 35, 0.95); border: 1px solid rgba(244, 63, 94, 0.3); padding: 30px; border-radius: 24px; width: 380px; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.8); }
+    .shop-modal-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .shop-modal-title { font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .shop-modal-desc { font-size: 0.88rem; color: #94a3b8; margin-bottom: 24px; line-height: 1.5; }
+    .shop-modal-btn { width: 100%; padding: 12px; border-radius: 12px; font-weight: 800; cursor: pointer; border: 1px solid rgba(244, 63, 94, 0.4); background: rgba(244, 63, 94, 0.2); color: #f43f5e; }
+    .shop-unified-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: rgba(20, 21, 25, 0.75); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; padding: 12px 18px; backdrop-filter: blur(12px); z-index: 5000; position: relative; }
+    .shop-left-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; position: relative; z-index: 5002; }
+    .shop-search-wrapper { width: 320px; position: relative; display: flex; align-items: center; margin: 0 auto; }
+    .search-icon-box { position: absolute; left: 14px; color: #80848e; display: flex; align-items: center; pointer-events: none; }
+    .shop-search-wrapper input { width: 100%; padding: 10px 14px 10px 42px; background: rgba(10, 11, 13, 0.6); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; color: white; font-size: 13px; outline: none; }
+    .shop-right-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    
+    .money-display-shop { background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.25); padding: 8px 16px; border-radius: 12px; font-size: 0.95rem; font-weight: 800; color: #fbbf24; display: flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
+    
+    .shop-category-wrapper { position: relative; flex-shrink: 0; z-index: 5001; }
+    .shop-category-trigger { background: rgba(10, 11, 13, 0.5); border: 1px solid rgba(255, 255, 255, 0.06); padding: 10px 16px; border-radius: 12px; color: white; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    
+    .shop-category-dropdown { display: none; position: absolute; top: calc(100% + 10px); left: 0; width: 410px; background: #151619; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9); z-index: 99999; padding: 10px; flex-direction: column; gap: 6px; }
+    .shop-category-dropdown.show { display: flex; }
+
+    /* Pulsante Tre Linee (Filtri) */
+    .shop-filter-wrapper { position: relative; flex-shrink: 0; z-index: 5002; }
+    .shop-filter-trigger {
+        position: relative;
+        background: rgba(10, 11, 13, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 10px 12px;
+        border-radius: 12px;
+        color: #e2e8f0;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .shop-filter-trigger:hover, .shop-filter-trigger.active {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(56, 189, 248, 0.45);
+        color: #fff;
+    }
+    .filter-active-dot {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #38bdf8;
+    }
+    .shop-filter-dropdown {
+        display: none;
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        width: 340px;
+        background: #151619;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.92);
+        z-index: 99999;
+        padding: 14px;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .shop-filter-dropdown.show { display: flex; }
+    .filter-section-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .filter-section-title { font-size: 12px; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.04em; }
+    .filter-range-readout { font-size: 11.5px; font-weight: 800; color: #fbbf24; white-space: nowrap; }
+    .filter-sort-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .filter-sort-btn {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 8px 6px;
+        color: #cbd5e1;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .filter-sort-btn:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+    .filter-sort-btn.active {
+        background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(59, 130, 246, 0.25));
+        border-color: rgba(56, 189, 248, 0.6);
+        color: #fff;
+    }
+    .filter-divider { height: 1px; background: rgba(255, 255, 255, 0.08); }
+    .filter-inputs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .filter-input-box { display: flex; flex-direction: column; gap: 4px; }
+    .filter-input-box label { font-size: 11px; color: #94a3b8; font-weight: 600; }
+    .filter-input-box input {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: rgba(10, 11, 13, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 700;
+        outline: none;
+    }
+    .dual-range-container { position: relative; height: 28px; display: flex; align-items: center; margin-top: 4px; }
+    .dual-range-track { position: relative; width: 100%; height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.22); }
+    .dual-range-container input[type="range"] {
+        position: absolute; left: 0; width: 100%; height: 28px; margin: 0;
+        background: transparent; pointer-events: none; -webkit-appearance: none; appearance: none; z-index: 2;
+    }
+    .dual-range-container input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
+        background: #ffffff; border: 3px solid #06b6d4; cursor: grab; pointer-events: auto;
+    }
+    .dual-range-container input[type="range"]::-moz-range-thumb {
+        width: 18px; height: 18px; border-radius: 50%;
+        background: #ffffff; border: 3px solid #06b6d4; cursor: grab; pointer-events: auto;
+    }
+    .filter-footer-actions { display: flex; justify-content: flex-end; }
+    .filter-reset-btn {
+        background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35);
+        color: #fda4af; border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    
+    .shop-categories-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .shop-category-item { padding: 9px 12px; font-size: 12.5px; font-weight: 600; color: #b5bac1; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px rgba(255,255,255,0.2); }
+    .shop-category-item:hover, .shop-category-item.active { background: rgba(255, 255, 255, 0.08); color: white; }
+    
+    .shop-category-divider { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 4px 0; }
+    .shop-category-checkbox-item { padding: 10px 12px; font-size: 13px; font-weight: 700; color: #fbbf24; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.2); }
+    .shop-category-checkbox-item:hover { background: rgba(251, 191, 36, 0.15); }
+    .shop-category-checkbox-item input[type="checkbox"] { accent-color: #fbbf24; width: 16px; height: 16px; cursor: pointer; }
+    .shop-category-checkbox-item label { cursor: pointer; width: 100%; user-select: none; }
+
+    .shop-hero-header { position: relative; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, rgba(30, 31, 36, 0.8) 0%, rgba(18, 19, 23, 0.9) 100%); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px; padding: 28px 32px; overflow: hidden; z-index: 1; }
+    .shop-hero-glow { position: absolute; top: -50px; right: -50px; width: 250px; height: 250px; background: radial-gradient(circle, rgba(128, 90, 213, 0.25) 0%, transparent 70%); pointer-events: none; }
+    .shop-badge-pro { display: inline-block; background: rgba(128, 90, 213, 0.15); color: #b794f4; border: 1px solid rgba(128, 90, 213, 0.3); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-bottom: 10px; }
+    .shop-title-area h1 { font-size: 26px; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
+    .shop-title-area p { font-size: 13px; color: #949ba4; max-width: 500px; }
+    .shop-quick-stats { display: flex; gap: 12px; }
+    .stat-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); padding: 12px 18px; border-radius: 14px; display: flex; align-items: center; gap: 12px; }
+
+    /* Titolo di sezione a sinistra */
+    .shop-section-header {
+        grid-column: 1 / -1;
+        justify-self: start;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: left;
+        gap: 10px;
+        font-size: 17px;
+        font-weight: 800;
+        color: #ffffff;
+        padding: 4px 0 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .shop-empty-category {
+        grid-column: 1 / -1;
+        color: #94a3b8;
+        font-size: 13px;
+        padding: 16px 4px;
+    }
+
+    /* Griglia più compatta per contenitori meno larghi */
+    .shop-products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 280px));
+        gap: 20px;
+        overflow-y: auto;
+        max-height: calc(100vh - 330px);
+        padding: 4px;
+        z-index: 1;
+        min-height: 200px;
+    }
+    .product-card { background: rgba(26, 27, 32, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+    .product-badge { position: absolute; top: 12px; left: 12px; background: rgba(244, 63, 94, 0.9); color: white; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; z-index: 10; }
+    .product-image-box {
+        width: 100%;
+        height: 160px;
+        background: rgba(10, 11, 14, 0.6);
+        padding: 0;
+        overflow: hidden;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .product-image-box img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: fill !important;
+        display: block;
+    }
+    .product-info-box { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex-grow: 1; }
+    .product-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .product-title { font-size: 15px; font-weight: 700; color: #ffffff; line-height: 1.25; }
+    .product-price { font-size: 12.5px; font-weight: 800; color: #fbbf24; background: rgba(251, 191, 36, 0.1); padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.2); white-space: nowrap; flex-shrink: 0; }
+    .product-desc { font-size: 11.5px; color: #949ba4; line-height: 1.4; flex-grow: 1; }
+    .product-actions-group { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .btn-shop-action { width: 100%; padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; }
+    .btn-shop-action.buy-now { background: linear-gradient(135deg, #23a55a, #1f8c4e); color: white; }
+    .btn-shop-action.purchased,
+    .btn-shop-action[data-purchased="true"] {
+        background: rgba(148, 163, 184, 0.12) !important;
+        color: #94a3b8 !important;
+        border: 1px solid rgba(148, 163, 184, 0.25) !important;
+        cursor: not-allowed !important;
+        pointer-events: none;
+    }
+</style>
+
+<script>
+    const SHOP_MONEY_KEY = 'acrox_torneo_money';
+    const PURCHASED_PREFIX = 'acrox_purchased_';
+    const DEFAULT_MAX_COINS = 100000;
+    const CATEGORY_META = {
+        all: { label: 'Tutte le categorie', color: '#ef4444' },
+        decorazioni_avatar: { label: 'Decorazioni Avatar', color: '#f97316' },
+        targhetta_nome: { label: 'Targhetta nome', color: '#eab308' },
+        effetti_profilo: { label: 'Effetti Profilo', color: '#22c55e' },
+        cornici_profilo: { label: 'Cornici Profilo', color: '#3b82f6' },
+        hardware: { label: 'Hardware & Tech', color: '#8b5cf6' },
+        wallpaper_animati: { label: 'Wallpaper animati', color: '#06b6d4' },
+        wallpaper_statici: { label: 'Wallpaper statici', color: '#14b8a6' },
+        acquistati: { label: 'Acquistati', color: '#ec4899' },
+        non_acquistati: { label: 'Non acquistati', color: '#94a3b8' }
+    };
+    let currentShopCategory = 'all';
+    let currentShopSort = 'default';
+    let minCoinsFilter = 0;
+    let maxCoinsFilter = DEFAULT_MAX_COINS;
+
+    function getCardPrice(card) {
+        let price = parseInt(card.getAttribute('data-price') || '-1', 10);
+        if (isNaN(price) || price < 0) {
+            const priceEl = card.querySelector('.product-price');
+            const priceText = priceEl ? priceEl.textContent.toLowerCase() : '';
+            if (priceText.includes('gratis') || priceText.includes('0 🪙') || priceText.trim() === '0') {
+                price = 0;
+            } else {
+                price = parseInt(priceText.replace(/[^0-9]/g, ''), 10) || 0;
+            }
+        }
+        return price;
+    }
+
+    function syncCoinRangeScale() {
+        const cards = Array.from(document.querySelectorAll('.product-card'));
+        const maxCardPrice = cards.reduce((acc, card) => Math.max(acc, getCardPrice(card)), 0);
+        const computedMax = Math.max(DEFAULT_MAX_COINS, Math.ceil(maxCardPrice / 1000) * 1000);
+        const sliderMin = document.getElementById('shop-slider-min');
+        const sliderMax = document.getElementById('shop-slider-max');
+        const inputMax = document.getElementById('shop-max-coins');
+        if (sliderMin && sliderMax) {
+            sliderMin.max = String(computedMax);
+            sliderMax.max = String(computedMax);
+            if (maxCoinsFilter === DEFAULT_MAX_COINS && computedMax > DEFAULT_MAX_COINS) {
+                maxCoinsFilter = computedMax;
+                sliderMax.value = String(computedMax);
+                if (inputMax) inputMax.value = String(computedMax);
+            }
+        }
+        updateDualRangeVisual();
+    }
+
+    function updateDualRangeVisual() {
+        const sliderMin = document.getElementById('shop-slider-min');
+        const sliderMax = document.getElementById('shop-slider-max');
+        const track = document.getElementById('shop-range-track');
+        const readout = document.getElementById('shop-range-readout');
+        const badge = document.getElementById('shop-filter-badge');
+        if (!sliderMin || !sliderMax || !track) return;
+        const maxScale = Number(sliderMax.max) || DEFAULT_MAX_COINS;
+        const minVal = Math.max(0, Math.min(Number(sliderMin.value) || 0, maxScale));
+        const maxVal = Math.max(minVal, Math.min(Number(sliderMax.value) || maxScale, maxScale));
+        const leftPct = (minVal / maxScale) * 100;
+        const rightPct = (maxVal / maxScale) * 100;
+        track.style.background = `linear-gradient(90deg, rgba(148,163,184,0.22) 0%, rgba(148,163,184,0.22) ${leftPct}%, #06b6d4 ${leftPct}%, #3b82f6 ${rightPct}%, rgba(148,163,184,0.22) ${rightPct}%, rgba(148,163,184,0.22) 100%)`;
+        if (readout) readout.textContent = `${minVal} 🪙 — ${maxVal} 🪙`;
+        if (badge) badge.style.display = (currentShopSort !== 'default' || minVal > 0 || maxVal < maxScale) ? 'inline-block' : 'none';
+    }
+
+    function onShopSliderChange(source) {
+        const sliderMin = document.getElementById('shop-slider-min');
+        const sliderMax = document.getElementById('shop-slider-max');
+        const inputMin = document.getElementById('shop-min-coins');
+        const inputMax = document.getElementById('shop-max-coins');
+        let minVal = Number(sliderMin.value) || 0;
+        let maxVal = Number(sliderMax.value) || 0;
+        if (source === 'min' && minVal > maxVal) { maxVal = minVal; sliderMax.value = String(maxVal); }
+        if (source === 'max' && maxVal < minVal) { minVal = maxVal; sliderMin.value = String(minVal); }
+        minCoinsFilter = minVal;
+        maxCoinsFilter = maxVal;
+        if (inputMin) inputMin.value = String(minVal);
+        if (inputMax) inputMax.value = String(maxVal);
+        updateDualRangeVisual();
+        filterShopProducts();
+    }
+
+    function onShopCoinInputsChange() {
+        const inputMin = document.getElementById('shop-min-coins');
+        const inputMax = document.getElementById('shop-max-coins');
+        const sliderMin = document.getElementById('shop-slider-min');
+        const sliderMax = document.getElementById('shop-slider-max');
+        const maxScale = Number(sliderMax?.max) || DEFAULT_MAX_COINS;
+        let minVal = parseInt(inputMin?.value || '0', 10);
+        let maxVal = parseInt(inputMax?.value || String(maxScale), 10);
+        if (isNaN(minVal) || minVal < 0) minVal = 0;
+        if (isNaN(maxVal) || maxVal < 0) maxVal = 0;
+        if (minVal > maxVal) maxVal = minVal;
+        minCoinsFilter = minVal;
+        maxCoinsFilter = maxVal;
+        if (sliderMin) sliderMin.value = String(Math.min(minVal, maxScale));
+        if (sliderMax) sliderMax.value = String(Math.min(maxVal, maxScale));
+        updateDualRangeVisual();
+        filterShopProducts();
+    }
+
+    function setShopSort(sortMode, btnEl) {
+        currentShopSort = sortMode;
+        document.querySelectorAll('.filter-sort-btn').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        updateDualRangeVisual();
+        filterShopProducts();
+    }
+
+    function resetShopFilters() {
+        const sliderMax = document.getElementById('shop-slider-max');
+        const maxScale = Number(sliderMax?.max) || DEFAULT_MAX_COINS;
+        currentShopSort = 'default';
+        minCoinsFilter = 0;
+        maxCoinsFilter = maxScale;
+        document.querySelectorAll('.filter-sort-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-sort') === 'default'));
+        document.getElementById('shop-min-coins').value = '0';
+        document.getElementById('shop-max-coins').value = String(maxScale);
+        document.getElementById('shop-slider-min').value = '0';
+        sliderMax.value = String(maxScale);
+        updateDualRangeVisual();
+        filterShopProducts();
+    }
+
+    function toggleShopFilterMenu(event) {
+        event.stopPropagation();
+        const catDropdown = document.getElementById('shop-category-dropdown');
+        const filterDropdown = document.getElementById('shop-filter-dropdown');
+        const filterTrigger = document.getElementById('shop-filter-trigger');
+        if (catDropdown) catDropdown.classList.remove('show');
+        if (filterDropdown) {
+            const open = filterDropdown.classList.toggle('show');
+            if (filterTrigger) filterTrigger.classList.toggle('active', open);
+        }
+    }
+
+    async function initShopMoney() {
+        let currentMoney = parseInt(localStorage.getItem(SHOP_MONEY_KEY) || '0');
+        if (typeof window !== 'undefined' && window.require) {
+            try {
+                const { ipcRenderer } = window.require('electron');
+                if (ipcRenderer && typeof ipcRenderer.invoke === 'function') {
+                    const ipcMoney = await ipcRenderer.invoke('get-money');
+                    if (ipcMoney !== undefined && ipcMoney !== null) {
+                        currentMoney = ipcMoney;
+                        localStorage.setItem(SHOP_MONEY_KEY, currentMoney.toString());
+                    }
+                }
+            } catch (e) {}
+        }
+        const counterEl = document.getElementById('shop-money-counter');
+        if (counterEl) counterEl.textContent = `🪙 ${currentMoney}`;
+    }
+
+    function salvaSaldoMonete(nuovoSaldo) {
+        localStorage.setItem(SHOP_MONEY_KEY, nuovoSaldo.toString());
+        initShopMoney();
+        if (typeof window !== 'undefined' && window.require) {
+            try {
+                const { ipcRenderer } = window.require('electron');
+                if (ipcRenderer && typeof ipcRenderer.send === 'function') {
+                    ipcRenderer.send('update-money', nuovoSaldo);
+                }
+            } catch (e) {}
+        }
+    }
+
+    function mostraFondiInsufficientiModal(mancanti, prezzo, possedute) {
+        const modal = document.getElementById('shop-funds-modal');
+        const textEl = document.getElementById('shop-modal-text');
+        if (modal && textEl) {
+            textEl.innerHTML = `Non hai abbastanza monete.<br>Hai <b>${possedute} 🪙</b> ma te ne servono <b>${prezzo} 🪙</b> (mancano <b>${mancanti} 🪙</b>).`;
+            modal.classList.add('show');
+        }
+    }
+
+    function closeShopFundsModal() {
+        const modal = document.getElementById('shop-funds-modal');
+        if (modal) modal.classList.remove('show');
+    }
+
+    function verificaMoneteSufficienti(prezzo) {
+        let currentMoney = parseInt(localStorage.getItem(SHOP_MONEY_KEY) || '0');
+        if (currentMoney < prezzo) {
+            let mancanti = prezzo - currentMoney;
+            mostraFondiInsufficientiModal(mancanti, prezzo, currentMoney);
+            return false;
+        }
+        return true;
+    }
+
+    function acquistaSubitoProdotto(nomeProdotto, prezzo, buttonId) {
+        if (localStorage.getItem(PURCHASED_PREFIX + nomeProdotto) === 'true') {
+            applicaStatoAcquistato(nomeProdotto, buttonId);
+            return;
+        }
+        if (!verificaMoneteSufficienti(prezzo)) return;
+        let currentMoney = parseInt(localStorage.getItem(SHOP_MONEY_KEY) || '0');
+        let nuovoSaldo = currentMoney - prezzo;
+        salvaSaldoMonete(nuovoSaldo);
+
+        localStorage.setItem(PURCHASED_PREFIX + nomeProdotto, 'true');
+        applicaStatoAcquistato(nomeProdotto, buttonId);
+
+        alert(`🎉 Acquisto completato con successo!\nHai acquistato ${nomeProdotto} per ${prezzo} 🪙.\nSaldo rimanente: ${nuovoSaldo} 🪙.`);
+        filterShopProducts();
+    }
+
+    function applicaStatoAcquistato(nomeProdotto, buttonId) {
+        const btn = document.getElementById(buttonId);
+        if (btn) {
+            const card = btn.closest('.product-card');
+            const category = card?.getAttribute('data-category') || '';
+            if (category !== 'wallpaper_animati' && category !== 'wallpaper_statici') {
+                btn.textContent = 'ACQUISTATO ✅';
+                btn.className = 'btn-shop-action purchased';
+                btn.setAttribute('data-purchased', 'true');
+                btn.disabled = true;
+                btn.onclick = null;
+                btn.removeAttribute('onclick');
+                btn.removeAttribute('style');
+            }
+        }
+    }
+
+    function controllaStatiAcquisti() {
+        if (localStorage.getItem(PURCHASED_PREFIX + 'Razer DeathAdder V2') === 'true') {
+            applicaStatoAcquistato('Razer DeathAdder V2', 'btn-buy-razer-deathadder-v2');
+        }
+        if (localStorage.getItem(PURCHASED_PREFIX + 'Corsair Sabre v2 Pro Ultralight') === 'true') {
+            applicaStatoAcquistato('Corsair Sabre v2 Pro Ultralight', 'btn-buy-corsair-sabre-v2');
+        }
+        if (localStorage.getItem(PURCHASED_PREFIX + 'Logitech G203') === 'true') {
+            applicaStatoAcquistato('Logitech G203', 'btn-buy-logitech-g203');
+        }
+    }
+
+    function toggleShopCategoryMenu(event) {
+        event.stopPropagation();
+        const filterDropdown = document.getElementById('shop-filter-dropdown');
+        const filterTrigger = document.getElementById('shop-filter-trigger');
+        if (filterDropdown) filterDropdown.classList.remove('show');
+        if (filterTrigger) filterTrigger.classList.remove('active');
+        const dropdown = document.getElementById('shop-category-dropdown');
+        if (dropdown) dropdown.classList.toggle('show');
+    }
+
+    function toggleGratisCheckbox(event) {
+        event.stopPropagation();
+        const checkbox = document.getElementById('shop-gratis-checkbox');
+        if (checkbox && event.target !== checkbox) {
+            checkbox.checked = !checkbox.checked;
+        }
+        filterShopProducts();
+    }
+
+    function filterShopCategory(category, element, categoryName) {
+        currentShopCategory = category;
+        document.querySelectorAll('.shop-category-item').forEach(item => item.classList.remove('active'));
+        element.classList.add('active');
+        const labelEl = document.getElementById('shop-current-category-label');
+        if (labelEl) labelEl.textContent = categoryName;
+        const dropdown = document.getElementById('shop-category-dropdown');
+        if (dropdown) dropdown.classList.remove('show');
+        filterShopProducts();
+    }
+
+    function applyGroupedCssOrder(cards) {
+        const headers = Array.from(document.querySelectorAll('.shop-section-header[data-section-category]'));
+        const categoryOrderMap = new Map();
+        headers.forEach((h, idx) => {
+            const cat = h.getAttribute('data-section-category');
+            if (!categoryOrderMap.has(cat)) categoryOrderMap.set(cat, idx);
+            h.style.order = String(idx * 100);
+        });
+
+        const byCategory = new Map();
+        cards.forEach((card, idx) => {
+            if (card.dataset.origIdx === undefined) card.dataset.origIdx = String(idx);
+            const cat = card.getAttribute('data-category') || 'other';
+            if (!byCategory.has(cat)) byCategory.set(cat, []);
+            byCategory.get(cat).push(card);
+        });
+
+        let nextGroupIndex = headers.length;
+        byCategory.forEach((list, cat) => {
+            if (!categoryOrderMap.has(cat)) {
+                categoryOrderMap.set(cat, nextGroupIndex++);
+            }
+            const sorted = [...list].sort((a, b) => {
+                if (currentShopSort === 'price_asc') return getCardPrice(a) - getCardPrice(b);
+                if (currentShopSort === 'price_desc') return getCardPrice(b) - getCardPrice(a);
+                return Number(a.dataset.origIdx) - Number(b.dataset.origIdx);
+            });
+            const base = categoryOrderMap.get(cat) * 100;
+            sorted.forEach((card, i) => {
+                card.style.order = String(base + 1 + i);
+            });
+        });
+    }
+
+    function filterShopProducts() {
+        controllaStatiAcquisti();
+        syncCoinRangeScale();
+
+        const query = document.getElementById('shop-search-input').value.toLowerCase();
+        const onlyGratis = document.getElementById('shop-gratis-checkbox').checked;
+        const cards = Array.from(document.querySelectorAll('.product-card'));
+        const visibleByCategory = {};
+        let totalVisible = 0;
+
+        cards.forEach(card => {
+            const name = card.getAttribute('data-name') || '';
+            const category = card.getAttribute('data-category') || '';
+            const price = getCardPrice(card);
+
+            const isPurchased = localStorage.getItem(PURCHASED_PREFIX + card.querySelector('.product-title').textContent) === 'true';
+            
+            const matchesQuery = name.toLowerCase().includes(query);
+            let matchesCategory = false;
+
+            if (currentShopCategory === 'all') {
+                matchesCategory = true;
+            } else if (currentShopCategory === 'acquistati') {
+                matchesCategory = isPurchased;
+            } else if (currentShopCategory === 'non_acquistati') {
+                matchesCategory = !isPurchased;
+            } else {
+                matchesCategory = (category === currentShopCategory);
+            }
+
+            const matchesGratis = !onlyGratis || (price === 0);
+            const matchesRange = price >= minCoinsFilter && price <= maxCoinsFilter;
+
+            if (matchesQuery && matchesCategory && matchesGratis && matchesRange) {
+                card.style.display = 'flex';
+                visibleByCategory[category] = (visibleByCategory[category] || 0) + 1;
+                totalVisible++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        applyGroupedCssOrder(cards);
+
+        const activeHeader = document.getElementById('shop-active-category-header');
+        if (activeHeader) activeHeader.style.display = 'none';
+
+        document.querySelectorAll('.shop-section-header[data-section-category]').forEach(header => {
+            const secCat = header.getAttribute('data-section-category');
+            const shouldShow = (visibleByCategory[secCat] > 0) &&
+                (currentShopCategory === 'all' || currentShopCategory === 'acquistati' || currentShopCategory === 'non_acquistati' || currentShopCategory === secCat);
+            header.style.display = shouldShow ? 'flex' : 'none';
+        });
+
+        const emptyMsg = document.getElementById('shop-empty-category');
+        if (emptyMsg) {
+            emptyMsg.style.display = (totalVisible === 0) ? 'block' : 'none';
+        }
+    }
+
+    window.addEventListener('click', () => {
+        const dropdown = document.getElementById('shop-category-dropdown');
+        const filterDropdown = document.getElementById('shop-filter-dropdown');
+        const filterTrigger = document.getElementById('shop-filter-trigger');
+        if (dropdown) dropdown.classList.remove('show');
+        if (filterDropdown) filterDropdown.classList.remove('show');
+        if (filterTrigger) filterTrigger.classList.remove('active');
+    });
+
+    window.addEventListener('storage', (e) => {
+        if (e.key === SHOP_MONEY_KEY) initShopMoney();
+        if (e.key && e.key.startsWith(PURCHASED_PREFIX)) {
+            controllaStatiAcquisti();
+            filterShopProducts();
+        }
+    });
+
+    setInterval(() => {
+        initShopMoney();
+        controllaStatiAcquisti();
+    }, 1000);
+
+    initShopMoney();
+    controllaStatiAcquisti();
+    filterShopProducts();
+</script>

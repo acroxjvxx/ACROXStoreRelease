@@ -1,0 +1,811 @@
+<script src="gestoreGiochi.js" defer=""></script>
+<script src="JavaScript/IntelligenzaArtificiale/IA.js" defer=""></script>
+
+<style>
+    /* ==========================================================================
+       1. LAYOUT PRINCIPALE & ANIMAZIONI
+       ========================================================================== */
+    .games-section {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+        animation: premiumFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes premiumFadeIn {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       2. BARRA SUPERIORE (HEADER) & NAVIGAZIONE
+       ========================================================================== */
+    .games-header {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 24px;
+        background: rgba(18, 18, 24, 0.6);
+        padding: 14px 28px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        position: relative;
+        z-index: 100;
+    }
+
+    .category-dropdown-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .category-trigger-btn {
+        background: rgba(255, 255, 255, 0.03);
+        color: #f4f4f5;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 10px 20px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+        letter-spacing: 0.3px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        white-space: nowrap;
+    }
+
+    .category-trigger-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .category-trigger-btn span.arrow {
+        font-size: 9px;
+        opacity: 0.5;
+        transition: transform 0.25s ease;
+    }
+
+    /* Menu Dropdown */
+    .category-menu {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        width: 210px;
+        background: rgba(10, 10, 12, 0.98);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 8px;
+        z-index: 999;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+        opacity: 0;
+        transform: translateY(-8px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .category-menu.show {
+        display: flex;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .category-item {
+        background: transparent;
+        color: rgba(228, 228, 231, 0.7);
+        border: none;
+        padding: 10px 14px;
+        text-align: left;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.2s ease;
+    }
+
+    .category-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #ffffff;
+        transform: translateX(3px);
+    }
+
+    .category-item.active {
+        background: rgba(99, 102, 241, 0.15);
+        color: #a5b4fc;
+    }
+
+    /* Barra di Ricerca Premium */
+    .search-wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 300px;
+        justify-self: center;
+        transition: max-width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 11px 18px 11px 42px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 12px;
+        color: #ffffff;
+        font-size: 13.5px;
+        outline: none;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .search-input:focus, .search-input:not(:placeholder-shown) {
+        border-color: rgba(99, 102, 241, 0.4);
+        background: rgba(0, 0, 0, 0.5);
+        text-align: left;
+        box-shadow: 0 0 15px rgba(99, 102, 241, 0.1);
+    }
+
+    .search-wrapper:focus-within {
+        max-width: 380px;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        opacity: 0.35;
+        pointer-events: none;
+        font-size: 13px;
+        transition: opacity 0.3s ease;
+    }
+    
+    .search-input:focus + .search-icon {
+        opacity: 0.7;
+    }
+
+    /* Hamburger & Right Actions */
+    .right-actions-wrapper {
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        position: relative;
+    }
+
+    .ia-avatar-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: url('Images/IA.gif') no-repeat center;
+        background-size: cover;
+        border: 2px solid rgba(167, 139, 250, 0.3);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 15px rgba(167, 139, 250, 0.25);
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ia-avatar-btn:hover {
+        transform: scale(1.08) rotate(2deg);
+        border-color: rgba(167, 139, 250, 0.6);
+        box-shadow: 0 0 22px rgba(167, 139, 250, 0.45);
+    }
+
+    .hamburger-trigger-btn {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        transition: all 0.2s;
+    }
+
+    .hamburger-trigger-btn:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .hamburger-icon {
+        width: 20px;
+        height: 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+    }
+
+    .hamburger-icon span {
+        display: block;
+        width: 100%;
+        height: 2px;
+        background-color: rgba(228, 228, 231, 0.8);
+        border-radius: 2px;
+        transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.25s ease, background-color 0.25s ease;
+        transform-origin: center;
+    }
+
+    .hamburger-trigger-btn.active .hamburger-icon span:nth-child(1) {
+        transform: translateY(6px) rotate(45deg);
+        background-color: #a5b4fc;
+    }
+    .hamburger-trigger-btn.active .hamburger-icon span:nth-child(2) {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+    .hamburger-trigger-btn.active .hamburger-icon span:nth-child(3) {
+        transform: translateY(-6px) rotate(-45deg);
+        background-color: #a5b4fc;
+    }
+
+    /* Menu Hamburger Dropdown */
+    .sections-menu {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: calc(100% + 14px);
+        right: 0;
+        width: 200px;
+        background: rgba(10, 10, 12, 0.98);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 12px 8px; 
+        gap: 6px;         
+        z-index: 999;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .sections-menu.show {
+        display: flex;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .menu-section-item {
+        background: transparent;
+        color: rgba(228, 228, 231, 0.75);
+        border: none;
+        padding: 10px 14px; 
+        text-align: left;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.2s ease;
+    }
+
+    .menu-section-item:hover {
+        background: rgba(255, 255, 255, 0.04);
+        color: #ffffff;
+        transform: translateX(4px);
+    }
+    
+    .menu-section-item.active-filter {
+        background: rgba(244, 63, 94, 0.12);
+        color: #fb7185;
+    }
+
+    /* ==========================================================================
+       3. GRIGLIA & SCHEDE GIOCO (GAME CARDS)
+       ========================================================================== */
+    .games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 28px;
+        padding-top: 8px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .game-card {
+        background: rgba(18, 18, 24, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        border-radius: 18px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 420px;
+        position: relative;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .game-card:hover {
+        transform: translateY(-6px);
+        background: rgba(18, 18, 24, 0.6);
+        border-color: rgba(99, 102, 241, 0.35);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 15px rgba(99, 102, 241, 0.05);
+    }
+
+    /* Cuore Preferiti Sospeso */
+    .favorite-heart-btn {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 10;
+        background: rgba(10, 10, 12, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.5);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 15px;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .favorite-heart-btn:hover {
+        transform: scale(1.15);
+        background: rgba(244, 63, 94, 0.15);
+        border-color: rgba(244, 63, 94, 0.4);
+        color: #f43f5e;
+    }
+    
+    .favorite-heart-btn.is-fav {
+        color: #f43f5e;
+        background: rgba(244, 63, 94, 0.1);
+        border-color: rgba(244, 63, 94, 0.25);
+    }
+
+    /* Copertina */
+    .game-cover-wrapper {
+        width: 100%; 
+        height: 150px; 
+        overflow: hidden;
+        position: relative;
+        background: rgba(0, 0, 0, 0.4); 
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .game-cover {
+        width: 100%; 
+        height: 100%; 
+        background-size: cover;
+        background-repeat: no-repeat; 
+        background-position: center;
+        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .game-card:hover .game-cover {
+        transform: scale(1.05);
+    }
+
+    /* Dettagli Interni */
+    .game-info-block { 
+        padding: 22px; 
+        display: flex; 
+        flex-direction: column; 
+        flex-grow: 1; 
+        gap: 14px; 
+    }
+    
+    .game-title { 
+        font-size: 16px; 
+        font-weight: 700; 
+        color: #ffffff; 
+        letter-spacing: 0.3px; 
+    }
+    
+    .game-tags-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    
+    .game-tag {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(228, 228, 231, 0.7);
+    }
+
+    .game-description { 
+        font-size: 12.5px; 
+        color: rgba(228, 228, 231, 0.45); 
+        line-height: 1.6; 
+        flex-grow: 1; 
+    }
+
+    /* Pulsante di Installazione Rapida */
+    .btn-install {
+        display: block; 
+        text-align: center;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.05) 100%);
+        color: #c7d2fe; 
+        border: 1px solid rgba(99, 102, 241, 0.25); 
+        padding: 11px 0;
+        border-radius: 10px;
+        font-size: 13px; 
+        font-weight: 700; 
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        cursor: pointer;
+    }
+    
+    .btn-install:hover { 
+        background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); 
+        color: #ffffff; 
+        border-color: rgba(255, 255, 255, 0.1); 
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.25);
+    }
+
+    .no-fav-message {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        color: rgba(228, 228, 231, 0.6);
+        font-size: 15px;
+        background: rgba(18, 18, 24, 0.3);
+        border: 1px dashed rgba(255, 255, 255, 0.08);
+        border-radius: 18px;
+    }
+
+    /* NOTIFICHE TOAST */
+    .top-toast-notification {
+        position: fixed;
+        top: -100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 15, 20, 0.95);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        padding: 14px 28px;
+        border-radius: 40px;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 100005;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.8), 0 0 20px rgba(239, 68, 68, 0.05);
+        pointer-events: none;
+        transition: top 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+    
+    .top-toast-notification.show {
+        top: 28px;
+    }
+    
+    .top-toast-notification.toast-success {
+        border-color: rgba(16, 185, 129, 0.4);
+        box-shadow: 0 24px 60px rgba(0,0,0,0.8), 0 0 20px rgba(16, 185, 129, 0.05);
+    }
+</style>
+
+<div class="games-section">
+    
+    <div class="games-header">
+        <div class="category-dropdown-wrapper">
+            <button class="category-trigger-btn" id="category-trigger" onclick="toggleCategoryMenu(event)">
+                📂 Categorie <span class="arrow" id="category-arrow">▼</span>
+            </button>
+            <div class="category-menu" id="category-menu">
+                <button class="category-item active" onclick="filterCategory('all', this, 'Tutti i giochi')">Tutti i giochi</button>
+                <button class="category-item" onclick="filterCategory('azione', this, 'Azione')">Azione</button>
+                <button class="category-item" onclick="filterCategory('avventura', this, 'Avventura')">Avventura</button>
+                <button class="category-item" onclick="filterCategory('horror', this, 'Horror')">Horror</button>
+                <button class="category-item" onclick="filterCategory('multiplayer', this, 'Multiplayer')">Multiplayer</button>
+                <button class="category-item" onclick="filterCategory('singleplayer', this, 'Singleplayer')">Singleplayer</button>
+            </div>
+        </div>
+
+        <div class="search-wrapper" onclick="event.stopPropagation()">
+            <input type="text" id="game-search-input" class="search-input" placeholder="Quale titolo cerchi oggi?" oninput="filterGames()">
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <div class="right-actions-wrapper">
+            <button class="ia-avatar-btn" title="Chiedi al tuo Assistente AI" onclick="iaClickAction(event)"></button>
+
+            <button class="hamburger-trigger-btn" id="hamburger-btn" title="Apri Menu" onclick="toggleSectionsMenu(event)">
+                <div class="hamburger-icon">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </button>
+            
+            <div class="sections-menu" id="sections-menu">
+                <button class="menu-section-item" onclick="resetFavoritesOnHome(event)">🏠 Home</button>
+                <hr style="border:0; border-top: 1px solid rgba(255,255,255,0.08); margin: 6px 4px;">
+                <button class="menu-section-item" id="menu-fav-toggle" onclick="toggleFavoritesFilter(event)">⭐ Preferiti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Griglia dei Giochi -->
+    <div class="games-grid" id="main-games-grid">
+        <!-- SCACCHI -->
+        <div class="game-card" data-name="Scacchi" data-id="game_scacchi" data-category="singleplayer multiplayer aisos" data-section="aisos">
+            <button class="favorite-heart-btn" title="Aggiungi ai preferiti" onclick="toggleFavorite('game_scacchi', 'Scacchi', event)">❤</button>
+            <div class="game-cover-wrapper">
+                <div class="game-cover" style="background-image: url('https://lh3.googleusercontent.com/d/1RaXPFsirG52IRgCsGcK_dBMpN0UggbON=s1000');"></div>
+            </div>
+            <div class="game-info-block">
+                <div class="game-title">Scacchi</div>
+                <div class="game-tags-list">
+                    <span class="game-tag">Catalogo Aisos</span>
+                    <span class="game-tag">Singleplayer</span>
+                    <span class="game-tag">Multiplayer</span>
+                </div>
+                <div class="game-description">Metti alla prova la tua strategia e la tua logica nel più celebre gioco da tavolo di sempre, sfidando l'IA o altri giocatori.</div>
+                <button onclick="if(typeof switchView === 'function') { switchView('games', 'Files/Games/Scacchi.html'); } else { console.error('switchView non trovata'); }" class="btn-install">Installa</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="top-toast-notification" id="top-toast"></div>
+
+<script>
+// ==========================================================================
+// FUNZIONALITÀ INTERNE & GESTIONE PREFERITI
+// ==========================================================================
+
+let showingOnlyFavorites = false;
+
+// Otteniamo in modo sicuro le librerie Node ed Electron
+let fs = null;
+let path = null;
+let percorsoFileJson = '';
+
+try {
+    if (window.require) {
+        fs = window.require('fs');
+        path = window.require('path');
+        percorsoFileJson = path.join(__dirname, 'Files', 'Games', 'giochi-salvati.json');
+    }
+} catch (e) {
+    console.warn("Librerie Node.js / Electron non disponibili (Siamo nel browser).", e);
+}
+
+function chiudiMenuSezione() {
+    const sectionsMenu = document.getElementById('sections-menu');
+    const hamburgerBtn = document.getElementById('hamburger-btn');
+    if (sectionsMenu) sectionsMenu.classList.remove('show');
+    if (hamburgerBtn) hamburgerBtn.classList.remove('active');
+}
+
+function resettaFiltroPreferiti() {
+    showingOnlyFavorites = false;
+    const menuFavBtn = document.getElementById('menu-fav-toggle');
+    if (menuFavBtn) {
+        menuFavBtn.classList.remove('active-filter');
+        menuFavBtn.innerHTML = "⭐ Preferiti";
+    }
+    const existingMsg = document.getElementById('no-fav-msg');
+    if (existingMsg) existingMsg.remove();
+}
+
+function resetFavoritesOnHome(event) {
+    if (event) event.stopPropagation();
+    resettaFiltroPreferiti();
+    chiudiMenuSezione();
+
+    document.querySelectorAll('.games-grid .game-card').forEach(card => {
+        card.style.display = '';
+    });
+
+    if (typeof goHome === 'function') {
+        goHome(event);
+    }
+}
+
+/* Gestione Preferiti & Filtraggio */
+function toggleFavorite(gameId, gameTitle, event) {
+    if (event) event.stopPropagation();
+    
+    const card = document.querySelector(`[data-id="${gameId}"]`);
+    if (!card) return;
+
+    const heartBtn = card.querySelector('.favorite-heart-btn');
+    if (!heartBtn) return;
+
+    const isFav = heartBtn.classList.contains('is-fav');
+
+    if (isFav) {
+        heartBtn.classList.remove('is-fav');
+        heartBtn.title = "Aggiungi ai preferiti";
+        showSystemToast(`Rimosso "${gameTitle}" dai preferiti`, false);
+    } else {
+        heartBtn.classList.add('is-fav');
+        heartBtn.title = "Rimuovi dai preferiti";
+        showSystemToast(`Aggiunto "${gameTitle}" ai preferiti!`, true);
+    }
+
+    if (showingOnlyFavorites) {
+        applyFavoritesFilter();
+    }
+}
+
+function toggleFavoritesFilter(event) {
+    if (event) event.stopPropagation();
+
+    const menuFavBtn = document.getElementById('menu-fav-toggle');
+    showingOnlyFavorites = !showingOnlyFavorites;
+
+    if (menuFavBtn) {
+        if (showingOnlyFavorites) {
+            menuFavBtn.classList.add('active-filter');
+            menuFavBtn.innerHTML = "⭐ Tutti i giochi";
+        } else {
+            menuFavBtn.classList.remove('active-filter');
+            menuFavBtn.innerHTML = "⭐ Preferiti";
+        }
+    }
+
+    chiudiMenuSezione();
+    applyFavoritesFilter();
+}
+
+function applyFavoritesFilter() {
+    const cards = document.querySelectorAll('.games-grid .game-card');
+    const grid = document.getElementById('main-games-grid');
+    let existingMsg = document.getElementById('no-fav-msg');
+    
+    if (existingMsg) existingMsg.remove();
+
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        const heartBtn = card.querySelector('.favorite-heart-btn');
+        const isFav = heartBtn && heartBtn.classList.contains('is-fav');
+
+        if (showingOnlyFavorites) {
+            if (isFav) {
+                card.style.display = 'flex';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        } else {
+            card.style.display = 'flex';
+            visibleCount++;
+        }
+    });
+
+    if (showingOnlyFavorites && visibleCount === 0 && grid) {
+        const msg = document.createElement('div');
+        msg.id = 'no-fav-msg';
+        msg.className = 'no-fav-message';
+        msg.innerHTML = '💔 Non hai ancora aggiunto nessun gioco ai preferiti.<br>Clicca sul cuore ❤ per salvarlo qui!';
+        grid.appendChild(msg);
+    }
+}
+
+/* Carica i giochi presenti nel file JSON salvato */
+function caricaGiochiDalDatabase() {
+    if (!fs || !path) return;
+    try {
+        if (!fs.existsSync(percorsoFileJson)) {
+            fs.mkdirSync(path.dirname(percorsoFileJson), { recursive: true });
+            fs.writeFileSync(percorsoFileJson, '[]', 'utf8');
+            return;
+        }
+
+        const contenuto = fs.readFileSync(percorsoFileJson, 'utf8');
+        const giochi = JSON.parse(contenuto || '[]');
+        const gamesGrid = document.getElementById('main-games-grid');
+
+        if (!gamesGrid) return;
+
+        giochi.forEach(gioco => {
+            if (document.querySelector(`[data-id="${gioco.id}"]`)) return;
+            iniettaCardNelDom(gioco);
+        });
+    } catch (error) {
+        console.error("Errore nel caricamento del file JSON:", error);
+    }
+}
+
+/* Funzione per iniettare le card dei giochi dinamicamente */
+function iniettaCardNelDom(gioco) {
+    const gamesGrid = document.getElementById('main-games-grid');
+    if (!gamesGrid) return;
+
+    const tagsArray = gioco.category ? gioco.category.split(' ') : [];
+    let tagsHTML = '';
+    tagsArray.forEach(tag => {
+        if(tag.trim()) {
+            tagsHTML += `<span class="game-tag">${tag.charAt(0).toUpperCase() + tag.slice(1)}</span> `;
+        }
+    });
+
+    const newCard = document.createElement('div');
+    newCard.className = 'game-card';
+    newCard.setAttribute('data-name', gioco.title);
+    newCard.setAttribute('data-id', gioco.id);
+    newCard.setAttribute('data-category', (gioco.category || '').toLowerCase());
+
+    newCard.innerHTML = `
+        <button class="favorite-heart-btn" title="Aggiungi ai preferiti" onclick="toggleFavorite('${gioco.id}', '${gioco.title}', event)">❤</button>
+        <div class="game-cover-wrapper">
+            <div class="game-cover" style="background-image: url('${gioco.cover}');"></div>
+        </div>
+        <div class="game-info-block">
+            <div class="game-title">${gioco.title}</div>
+            <div class="game-tags-list">
+                ${tagsHTML}
+            </div>
+            <div class="game-description">${gioco.desc}</div>
+            <button onclick="if(typeof switchView === 'function') { switchView('games', 'Files/Games/${gioco.filename || '#'}'); } else { console.error('switchView non trovata'); }" class="btn-install">Installa</button>
+        </div>
+    `;
+    gamesGrid.appendChild(newCard);
+}
+
+/* Toast di notifica modernizzato */
+function showSystemToast(message, isSuccess = false) {
+    const toast = document.getElementById('top-toast');
+    if (!toast) return;
+
+    toast.innerHTML = isSuccess ? `🟢 &nbsp; ${message}` : `❌ &nbsp; ${message}`;
+    
+    if (isSuccess) {
+        toast.classList.add('toast-success');
+    } else {
+        toast.classList.remove('toast-success');
+    }
+
+    toast.classList.add('show');
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 4000);
+}
+
+// Avvio Inizializzazioni al Caricamento
+function inizializzaSezioneGiochi() {
+    resettaFiltroPreferiti();
+    if (typeof window.caricaGiochiSalvati === 'function') {
+        window.caricaGiochiSalvati();
+    } else {
+        setTimeout(inizializzaSezioneGiochi, 150);
+    }
+}
+inizializzaSezioneGiochi();
+
+// Salva l'HTML Dinamico della Grid con salvataggio sicuro Electron
+setTimeout(() => {
+    const wrapper = document.getElementById('main-content-wrapper') || document.body;
+    const interoHtmlDaSalvare = wrapper.innerHTML;
+
+    try {
+        if (window.require) {
+            const { ipcRenderer } = window.require('electron');
+            if (ipcRenderer) {
+                ipcRenderer.send('salva-in-games-txt', interoHtmlDaSalvare);
+            }
+        }
+    } catch(e) {
+        console.warn("Salvataggio persistente Electron non disponibile.");
+    }
+}, 1200);
+</script>
